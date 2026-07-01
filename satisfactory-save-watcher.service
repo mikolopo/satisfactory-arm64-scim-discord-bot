@@ -1,0 +1,22 @@
+[Unit]
+Description=Satisfactory SaveGame Watcher
+After=docker.service
+Wants=docker.service
+StartLimitInterval=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+# Adjust User/Group and paths to match where you cloned the project.
+User=root
+Group=root
+WorkingDirectory=/root/satisfactory
+ExecStart=/root/satisfactory/watch_saves.sh
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=satisfactory-save-watcher
+
+[Install]
+WantedBy=multi-user.target

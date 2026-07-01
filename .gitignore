@@ -1,0 +1,22 @@
+# Secrets & credentials
+.env
+*.env
+!.env.example
+cloudflare.ini
+*.ppk
+*.pem
+*.key
+
+# Runtime data (never commit game data)
+saves/
+gamefiles/
+config/
+public/
+server-build/
+*.sav
+letsencrypt/
+build.log
+
+# OS / editor
+.DS_Store
+Thumbs.db

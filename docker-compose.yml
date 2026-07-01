@@ -1,0 +1,70 @@
+services:
+  satisfactory-server:
+    image: satisfactory-arm64
+    container_name: satisfactory-server
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    entrypoint: /home/steam/init-server.sh
+    environment:
+      - EXTRA_PARAMS=-log -unattended -ini:Engine:[HTTPServer.Listeners]:DefaultBindAddress=any -ini:Game:[/Script/Engine.GameSession]:MaxPlayers=10
+      - ALWAYS_UPDATE_ON_START=true
+    ports:
+      - "7777:7777/udp"
+      - "7777:7777/tcp"
+      - "8888:8888/tcp"
+    volumes:
+      - ./gamefiles:/satisfactory
+      - ./config:/home/steam/.config/Epic
+      - ./init-server.sh:/home/steam/init-server.sh:rw
+    networks:
+      - satisfactory-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  nginx:
+    image: nginx:latest
+    container_name: satisfactory-nginx
+    restart: unless-stopped
+    ports:
+      # host:container - change host ports if they are already in use
+      - "8088:80"
+      - "9443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./public:/usr/share/nginx/html:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    networks:
+      - satisfactory-net
+    depends_on:
+      - satisfactory-server
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  discord-bot:
+    build: ./discord-bot
+    image: satisfactory-discord-bot
+    container_name: satisfactory-discord-bot
+    restart: unless-stopped
+    env_file: ./discord-bot/.env
+    volumes:
+      - ./public:/data:ro
+    networks:
+      - satisfactory-net
+    depends_on:
+      - satisfactory-server
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  satisfactory-net:
+    driver: bridge
